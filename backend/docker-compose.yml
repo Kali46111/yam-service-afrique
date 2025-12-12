@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: yam_service_afrique_db
+      POSTGRES_USER: yam_admin
+      POSTGRES_PASSWORD: yam_secure_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - yam-net
+  backend:
+    build: .
+    container_name: yam_backend
+    command: sh -c "python manage.py migrate --noinput && gunicorn core.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - yam-net
+volumes:
+  pgdata:
+networks:
+  yam-net:
+    driver: bridge
